@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ler+ — Plataforma Literária com IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo" onclick="goPage('home')">Ler+</div>
+  <nav>
+    <button class="active" onclick="goPage('home')">Início</button>
+    <button onclick="goPage('biblioteca')">Biblioteca</button>
+    <button onclick="goPage('categorias')">Categorias</button>
+    <button onclick="goPage('perfil')">✦ Perfil IA</button>
+    <button onclick="goPage('favoritos')">
+      Favoritos <span class="fav-count" id="favCount" style="display:none">0</span>
+    </button>
+  </nav>
+</header>
+
+<!-- ── HOME ── -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-tag">✦ IA Literária</span>
+      <h1>Leia com<br/><em>inteligência.</em></h1>
+      <p>200+ livros organizados por inteligência artificial. Descubra seu perfil literário e nunca mais fique sem saber o que ler.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="goPage('biblioteca')">Explorar biblioteca</button>
+        <button class="btn-ghost" onclick="goPage('perfil')">Descobrir meu perfil</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="stat-n">200+</span><span class="stat-l">Livros</span></div>
+        <div class="stat-div"></div>
+        <div class="stat"><span class="stat-n">4</span><span class="stat-l">Perfis IA</span></div>
+        <div class="stat-div"></div>
+        <div class="stat"><span class="stat-n">4.8★</span><span class="stat-l">Nota média</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="search-section">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input id="heroSearch" placeholder="Buscar livros, autores…" oninput="heroSearchFn()" onblur="setTimeout(()=>document.getElementById('heroDrop').classList.remove('open'),200)"/>
+      <button onclick="goPage('biblioteca')">Buscar</button>
+    </div>
+    <div class="search-drop" id="heroDrop"></div>
+  </section>
+
+  <section class="section">
+    <div class="sec-header">
+      <h2>Mais bem avaliados</h2>
+      <button onclick="goPage('biblioteca')">Ver todos →</button>
+    </div>
+    <div class="scroll-row" id="topRated"></div>
+  </section>
+
+  <section class="section section-dark">
+    <div class="sec-header">
+      <h2>Perfis IA</h2>
+      <button onclick="goPage('categorias')">Ver categorias →</button>
+    </div>
+    <div class="cat-cards" id="catCards"></div>
+  </section>
+
+  <section class="section">
+    <div class="ai-banner">
+      <div class="ai-tag">✦ Inteligência Artificial</div>
+      <h2>Descubra seu perfil literário</h2>
+      <p>Digite os títulos dos livros que você mais gosta e nossa IA mapeia sua identidade como leitor.</p>
+      <button class="btn-primary" onclick="goPage('perfil')">Analisar meu perfil</button>
+    </div>
+  </section>
+</div>
+
+<!-- ── BIBLIOTECA ── -->
+<div class="page" id="page-biblioteca">
+  <div class="page-hero">
+    <h1>Biblioteca</h1>
+    <p>Explore nossa coleção completa — 200 livros classificados por IA.</p>
+  </div>
+  <section class="section">
+    <div class="filter-bar">
+      <div class="search-wrap compact">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="bibSearch" placeholder="Buscar…" oninput="filterBib()"/>
+      </div>
+      <select class="filter-select" id="bibCat" onchange="filterBib()">
+        <option value="">Todos os perfis</option>
+        <option>Arquitetura de Mundos</option>
+        <option>Heroína Visual</option>
+        <option>Guardiã dos Sonhos</option>
+        <option>Detetive das Sombras</option>
+      </select>
+      <select class="filter-select" id="bibSort" onchange="filterBib()">
+        <option value="">Ordenar por</option>
+        <option value="rating">Melhor avaliação</option>
+        <option value="name">Nome A-Z</option>
+      </select>
+    </div>
+    <div class="grid" id="bibGrid"></div>
+    <p id="bibEmpty" class="hidden empty-msg">Nenhum livro encontrado.</p>
+  </section>
+</div>
+
+<!-- ── CATEGORIAS ── -->
+<div class="page" id="page-categorias">
+  <div class="page-hero">
+    <h1>Categorias</h1>
+    <p>Perfis literários mapeados por inteligência artificial.</p>
+  </div>
+  <section class="section">
+    <div class="cat-pills" id="catPills"></div>
+    <div class="sec-header" style="margin-top:8px">
+      <h2 id="catTitle">Todos os livros</h2>
+    </div>
+    <div class="grid" id="catGrid"></div>
+    <p id="catEmpty" class="hidden empty-msg">Nenhum livro nesta categoria.</p>
+  </section>
+</div>
+
+<!-- ── PERFIL IA ── -->
+<div class="page" id="page-perfil">
+  <div class="page-hero">
+    <h1>Perfil Literário IA</h1>
+    <p>Descubra sua identidade como leitor com base nos livros que você ama.</p>
+  </div>
+  <section class="section">
+    <div class="ai-banner" style="max-width:640px">
+      <div class="ai-tag">✦ Análise por Vetorização</div>
+      <h2>Qual é o seu perfil?</h2>
+      <p>Digite títulos de livros que você gostou, separados por vírgula. A IA analisa padrões e revela seu tipo de leitor.</p>
+      <div class="profile-input-wrap">
+        <input class="profile-input" id="profileInput" placeholder="Ex: Harry Potter, Hunger Games, Percy Jackson…"/>
+        <button class="btn-primary" onclick="analyzePerfil()">Analisar</button>
+      </div>
+      <div class="profile-result" id="profileResult">
+        <div class="profile-name" id="profileName"></div>
+        <div class="profile-desc" id="profileDesc"></div>
+        <div class="profile-chips" id="profileChips"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px">
+      <div class="sec-header"><h2>Todos os perfis</h2></div>
+      <div class="perfil-cards-grid" id="perfilCards"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ── FAVORITOS ── -->
+<div class="page" id="page-favoritos">
+  <div class="page-hero">
+    <h1>Minha Lista</h1>
+    <p>Os livros que você guardou para ler.</p>
+  </div>
+  <section class="section">
+    <div class="grid" id="favGrid"></div>
+    <div id="favEmpty" class="empty-state hidden">
+      <div class="empty-icon">📚</div>
+      <h3>Sua lista está vazia</h3>
+      <p>Clique no ♥ em qualquer livro para salvar aqui.</p>
+      <button class="btn-primary" style="margin-top:20px" onclick="goPage('biblioteca')">Explorar biblioteca</button>
+    </div>
+  </section>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <img class="modal-img" id="mImg" alt=""/>
+    <div class="modal-body">
+      <div class="modal-cat" id="mCat"></div>
+      <div class="modal-title" id="mTitle"></div>
+      <div class="modal-author" id="mAuthor"></div>
+      <div class="modal-desc" id="mDesc"></div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-actions">
+        <button class="btn-primary" id="mFavBtn" onclick="modalToggleFav()">♥ Salvar</button>
+        <button class="btn-ghost" onclick="closeModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="logo">Ler+</div>
+  <p>© 2026 Ler+ · Plataforma literária com IA</p>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
